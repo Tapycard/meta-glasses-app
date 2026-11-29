@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Keep the glasses connected in the background (GlassesLinkService). -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <!-- A family call answered while Tapy is in the background still has a microphone. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <application>
+    <meta-data
+      android:name="com.meta.wearable.mwdat.APPLICATION_ID"
+      android:value="${mwdat_application_id}" />
+    <meta-data
+      android:name="com.meta.wearable.mwdat.CLIENT_TOKEN"
+      android:value="${mwdat_client_token}" />
+    <service
+      android:name="ae.tapy.glasses.GlassesLinkService"
+      android:exported="false"
+      android:foregroundServiceType="connectedDevice|microphone" />
+  </application>
+</manifest>

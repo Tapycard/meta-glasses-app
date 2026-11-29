@@ -1,0 +1,109 @@
+Method	Endpoint	Description
+GET	api/healthinfo/get_latest_healthinfo	Get the latest health information of a single device.
+POST	api/healthinfo/get_latest_healthinfo	Retrieve health information for a single device.
+Geo-Fence Management
+Create, delete, and list geo-fences for a device.
+
+Method	Endpoint	Description
+GET	api/geofence/delete_geofence	Delete a geo-fence for a single device.
+POST	api/geofence/delete_geofence	Delete a geo-fence for a single device.
+GET	api/geofence/create_geofence	Create a geo-fence for a single device.
+POST	api/geofence/create_geofence	Create a geo-fence for a single device.
+GET	api/geofence/get_geofence_list	Retrieve the list of geo-fences for a device.
+POST	api/geofence/get_geofence_list	Retrieve the list of geo-fences for a device.
+
+Heart Rate Data
+Retrieve heart rate data over time.
+
+Method	Endpoint	Description
+GET	api/heartrate/get_heartrate_bytime	Get heart rate data for a single device over time.
+POST	api/heartrate/get_heartrate_bytime	Get heart rate data for a single device over time.
+Sleep Data
+Retrieve sleep data for a device.
+
+Method	Endpoint	Description
+GET	api/sleep/get_sleep_bytime	Get sleep data for a device over time.
+POST	api/sleep/get_sleep_bytime	Get sleep data for a device over time.
+Respiration Rate
+Retrieve respiration rate data for a device.
+
+Method	Endpoint	Description
+GET	api/RespiRate/GetRespiRate	Get respiration rate data from a device.
+POST	api/RespiRate/GetRespiRate	Get respiration rate data from a device.
+Blood Oxygen Data
+Retrieve blood oxygen data over time.
+
+Method	Endpoint	Description
+GET	api/bloodoxygen/get_bloodoxygen_bytime	Get blood oxygen data for a device.
+POST	api/bloodoxygen/get_bloodoxygen_bytime	Get blood oxygen data for a device.
+Device List
+Retrieve the list of devices for a user.
+
+Method	Endpoint	Description
+GET	api/devicelist/get_devicelist	Get a list of all devices of the logged-in user.
+POST	api/devicelist/get_devicelist	Get a list of all devices of the logged-in user.
+GET	api/devicelist/getdevicelistbygroup	Get devices by groups.
+POST	api/devicelist/getdevicelistbygroup	Get devices by groups.
+Emotions & Mood Data
+Retrieve emotional well-being data.
+
+Method	Endpoint	Description
+GET	api/Emotions/GetDepression	Get depression data from a device.
+POST	api/Emotions/GetDepression	Get depression data from a device.
+GET	api/Emotions/GetPressure	Get stress level data from a device.
+POST	api/Emotions/GetPressure	Get stress level data from a device.
+Step Data
+Retrieve step count for a device over time.
+
+Method	Endpoint	Description
+GET	api/steps/get_steps_bytime	Get step count over a period.
+POST	api/steps/get_steps_bytime	Get step count over a period.
+GET	api/steps/get_steps_forday	Get daily step count over a period.
+POST	api/steps/get_steps_forday	Get daily step count over a period.
+Tracking Information
+Retrieve historical location data of a device.
+
+Method	Endpoint	Description
+GET	api/track/get_track_info	Get location history for a device.
+POST	api/track/get_track_info	Get location history for a device.
+Temperature Data
+Retrieve temperature readings from a device.
+
+Method	Endpoint	Description
+GET	api/Temperature/get_temperature_bytime	Get temperature readings over time.
+POST	api/Temperature/get_temperature_bytime	Get temperature readings over time.
+Blood Pressure Data
+Retrieve blood pressure readings from a device.
+
+Method	Endpoint	Description
+GET	api/bloodpressure/get_bloodpressure_bytime	Get blood pressure readings over time.
+POST	api/bloodpressure/get_bloodpressure_bytime	Get blood pressure readings over time.
+Location Data
+Retrieve current location data of a device.
+
+Method	Endpoint	Description
+GET	api/location/get_location_info	Get the current location of a device.
+POST	api/location/get_location_info	Get the current location of a device.
+Token Generation
+Generate an API token for authentication.
+
+Method	Endpoint	Description
+GET	api/token/get_token	Generate an authentication token.
+POST	api/token/get_token	Generate an authentication token.
+Alarm Messages
+Retrieve alarm notifications for a device.
+
+Method	Endpoint	Description
+GET	api/alarm/get_alarm_message	Get alarm messages for a device.
+POST	api/alarm/get_alarm_message	Get alarm messages for a device.
+
+
+
+
+
+
+
+
+
+
+

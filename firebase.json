@@ -1,0 +1,9 @@
+{
+  "react-native": {
+    "messaging_android_notification_channel_id": "high-priority",
+    "messaging_android_notification_icon": "@mipmap/ic_launcher",
+    "messaging_android_notification_sound": "default",
+    "messaging_android_notification_title": "Tapy Aman",
+    "messaging_ios_foreground_presentation_options": ["alert", "badge", "sound"]
+  }
+}

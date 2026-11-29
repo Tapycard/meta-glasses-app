@@ -1,0 +1,74 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'ae.tapy.glasses'
+version = '0.1.0'
+
+// Pinned. Bump deliberately, together with the iOS SPM pin.
+def mwdatVersion = '1.0.1'
+
+// Wearables Developer Center credentials come from the environment (EAS env vars) or
+// ~/.gradle/gradle.properties, never from the repo. "0" = Developer Mode, no attestation.
+def mwdatSetting = { String name -> System.getenv(name) ?: findProperty(name) ?: '0' }
+
+// QA test build: a release APK that keeps the simulated glasses and test tools, for testing
+// without real glasses. Never set this for a store build. The app shows a TEST BUILD banner.
+def tapyQa = (System.getenv('TAPY_QA') ?: findProperty('tapyQa') ?: '0') == '1'
+
+android {
+  namespace 'ae.tapy.glasses'
+  if (tapyQa) {
+    // Use the real mock (debug source set) instead of the release stub.
+    sourceSets.release.java.srcDirs = ['src/debug/java']
+  }
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+    consumerProguardFiles 'consumer-rules.pro'
+    manifestPlaceholders = [
+      mwdat_application_id: mwdatSetting('MWDAT_APP_ID'),
+      mwdat_client_token: mwdatSetting('MWDAT_CLIENT_TOKEN'),
+    ]
+  }
+}
+
+dependencies {
+  // DAT pulls fbcore 3.7.0, which wins over React Native's Fresco 3.6.0 and crashes the
+  // 3.6.0 image pipeline at startup (NoOpDiskTrimmableRegistry.getInstance). DAT only uses
+  // FLog/LoggingDelegate from it, which 3.6.0 has, so let React Native's fbcore win.
+  implementation("com.meta.wearable:mwdat-core:${mwdatVersion}") {
+    exclude group: 'com.facebook.fresco', module: 'fbcore'
+  }
+  // Glasses camera stream for Aman Awareness on the glasses.
+  implementation("com.meta.wearable:mwdat-camera:${mwdatVersion}") {
+    exclude group: 'com.facebook.fresco', module: 'fbcore'
+  }
+  // Capture button on the glasses (Inputs). Experimental in DAT: dev / beta release channels
+  // only, not publishable to production yet; same version as core (approved 24 Nov for the demo).
+  implementation("com.meta.wearable:mwdat-inputs:${mwdatVersion}") {
+    exclude group: 'com.facebook.fresco', module: 'fbcore'
+  }
+  // Glasses video call (Aman). Pinned; tokens come from our server, App Certificate stays there.
+  // NotificationCompat for the keep-connected service (GlassesLinkService).
+  implementation 'androidx.core:core:1.13.1'
+  implementation 'io.agora.rtc:full-rtc-basic:4.6.4'
+  // Call privacy: on-device face blur (bundled model, no download). Pinned.
+  implementation 'com.google.mlkit:face-detection:16.1.7'
+  // Arabic scene captions: on-device English -> Arabic (model downloads once). Pinned.
+  implementation 'com.google.mlkit:translate:17.0.3'
+  // Fast on-device object detection on glasses frames. Same LiteRT version react-native-fast-tflite
+  // already ships (its libtensorflowlite_jni.so is in the APK), so nothing new is added natively.
+  implementation 'com.google.ai.edge.litert:litert:1.0.1'
+  // Simulated glasses. Debug builds only, unless this is a QA test build (TAPY_QA=1).
+  if (tapyQa) {
+    implementation("com.meta.wearable:mwdat-mockdevice:${mwdatVersion}") {
+      exclude group: 'com.facebook.fresco', module: 'fbcore'
+    }
+  } else {
+    debugImplementation("com.meta.wearable:mwdat-mockdevice:${mwdatVersion}") {
+      exclude group: 'com.facebook.fresco', module: 'fbcore'
+    }
+  }
+}

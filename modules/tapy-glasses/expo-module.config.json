@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["ae.tapy.glasses.TapyGlassesModule"]
+  }
+}
