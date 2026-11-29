@@ -7,12 +7,14 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SpeechLanguage } from './phrases.en.ts';
 
-export type AmanSettings = { speech: SpeechLanguage; wearerPhone: boolean; watchAlert: boolean; handsFree: boolean; autoVideo: boolean };
+export type AmanSettings = { speech: SpeechLanguage; wearerPhone: boolean; watchAlert: boolean; handsFree: boolean; autoVideo: boolean;
+  // Text-to-speech voice per language (identifier); null = Tapy picks the clearest installed voice.
+  voiceEn: string | null; voiceAr: string | null };
 
 const KEY = 'aman:settings:v1';
 // handsFree: while Awareness is on, the wearer asks questions out loud (no button).
 // autoVideo: a family call turns the glasses camera on by itself (no capture-button hold needed).
-export const DEFAULT_SETTINGS: AmanSettings = { speech: 'en', wearerPhone: false, watchAlert: false, handsFree: true, autoVideo: true };
+export const DEFAULT_SETTINGS: AmanSettings = { speech: 'en', wearerPhone: false, watchAlert: false, handsFree: true, autoVideo: true, voiceEn: null, voiceAr: null };
 
 let current: AmanSettings = DEFAULT_SETTINGS;
 let loaded: Promise<AmanSettings> | null = null;
@@ -43,6 +45,12 @@ export async function updateSettings(patch: Partial<AmanSettings>): Promise<Aman
   listeners.forEach((l) => l(current));
   await AsyncStorage.setItem(KEY, JSON.stringify(current)).catch(() => {});
   return current;
+}
+
+// For non-React code (voiceOut.ts). Returns an unsubscribe function.
+export function onSettingsChange(fn: (s: AmanSettings) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 export function useAmanSettings(): AmanSettings {

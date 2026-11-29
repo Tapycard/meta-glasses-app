@@ -1,6 +1,6 @@
 // Capture button, short press (outside a call): describe the surroundings, spoken in the glasses.
 //   earcon + "Looking." → camera on (only if it was off) → one fresh picture → camera off again
-//   (battery) → our proxy's describe service → one short sentence (≤ 12 words; steps, stairs,
+//   (battery) → our proxy's describe service → one or two short sentences (≤ 25 words; steps, stairs,
 //   doors, traffic, obstacles first; signs read; people never identified).
 // Pressing again refreshes the description; a press while one is on its way says "Still looking."
 // Every failure is spoken (CLAUDE.md: never silent). The picture is kept in memory only and is
@@ -50,7 +50,7 @@ function speak(outcome: DescribeOutcome, speech: 'en' | 'ar' | 'both') {
 async function waitForFrame(): Promise<string | null> {
   const deadline = Date.now() + FRAME_WAIT_MS;
   while (Date.now() < deadline) {
-    const frame = await getLatestFrame(70, 1500).catch(() => null);
+    const frame = await getLatestFrame(88, 1500).catch(() => null);
     if (frame?.jpegBase64) return frame.jpegBase64;
     await new Promise((r) => setTimeout(r, 250));
   }

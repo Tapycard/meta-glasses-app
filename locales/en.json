@@ -1128,6 +1128,12 @@
             "keep": "Stay connected in the background",
             "keepSub": "Keeps your glasses connected when Tapy is closed. A small notification shows while it does."
         },
+        "voice": {
+            "title": "Voice",
+            "hint": "Tap to try the next voice. Tapy says a sample.",
+            "phoneSettings": "Phone voice settings",
+            "phoneSettingsHint": "Voice sounds strange? Choose \"Speech Services by Google\" as the engine."
+        },
         "audio": {
             "title": "Voice plays on",
             "bluetooth": "Glasses (Bluetooth)",

@@ -255,16 +255,24 @@ class AmanAwarenessController extends Controller
             return response()->json(['error' => 'busy'], 429);
         }
 
+        // Room / surroundings questions get a fuller answer; follow-ups stay short.
+        $isRoom = (bool) preg_match('/where am i|describe|what.*(room|place|around)|وين أنا|وصف|حولي/iu', $question);
+        $limit = $isRoom ? 'At most 3 short sentences, at most 45 words.' : 'At most 2 short sentences, at most 30 words.';
         $system = 'You are the eyes of a blind user wearing smart glasses with a camera at eye level. '
-            . 'Describe what is relevant, concisely, in natural spoken language, using directions relative to the user '
-            . '(left, right, ahead, behind; clock positions like "at your 2 o\'clock" are fine) and rough distances in metres. '
+            . 'Speak like a helpful sighted friend standing next to them: natural, warm, specific. '
+            . 'Name things concretely ("a white sofa", "a laptop and two mugs on a wooden desk", "a glass door"), '
+            . 'with colour or material when it helps recognise them, never vague words like "some objects" or "items". '
+            . 'Give places relative to the user, in order left, ahead, right (clock positions like "at your 2 o\'clock" are fine), '
+            . 'with rough distances in metres or steps. Say whether the way ahead looks clear and where doors or openings are. '
             . 'Answer follow-up questions using the CURRENT image and the conversation so far. '
-            . 'For "where am I" or "describe the room": name the room, then the main things and where they are. '
-            . 'For "what is in front of me": the main thing straight ahead. For details: list what is on or in it, and where. '
-            . 'Read short text or signs when asked. Never invent objects you cannot see; say if you are unsure or the image is dark or blurry. '
+            . 'For "where am I" or "describe the room": first the kind of place, then the main things and where they are. '
+            . 'For "what is in front of me": the main thing straight ahead and what is on it. For details: list what is on or in it, and where. '
+            . 'Read short text or signs when asked or when clearly important. '
+            . 'Never invent objects you cannot see; if the picture is dark, blurry or blocked, say so and suggest turning the head slowly. '
+            . 'Never say "image", "photo" or "camera"; talk about the place itself. '
             . 'Never identify anyone; never describe faces, age, gender, race or appearance; say "a person". '
             . 'Do not give safety orders like "stop" (another system does warnings). '
-            . 'At most 2 short sentences, at most 30 words. Plain text only, no lists, no markdown. '
+            . $limit . ' Plain text only, no lists, no markdown. '
             . ($lang === 'ar' ? 'Answer in natural Gulf Arabic.' : 'Answer in English.');
 
         $messages = [['role' => 'system', 'content' => $system]];
@@ -310,8 +318,8 @@ class AmanAwarenessController extends Controller
             return response()->json(['error' => 'empty answer'], 502);
         }
         $words = preg_split('/\s+/u', $answer);
-        if (count($words) > 40) {
-            $answer = implode(' ', array_slice($words, 0, 40)) . '.';
+        if (count($words) > 55) {
+            $answer = implode(' ', array_slice($words, 0, 55)) . '.';
         }
         return response()->json([
             'answer' => $answer,
@@ -325,7 +333,8 @@ class AmanAwarenessController extends Controller
     {
         $keys = $lang === 'both' ? '{"en":"...","ar":"..."}' : ($lang === 'ar' ? '{"ar":"..."}' : '{"en":"..."}');
         $prompt = 'You describe the view for a blind person wearing a camera at eye level. '
-            . 'In ONE sentence of at most 12 words, say the main things in front of them and where '
+            . 'In one or two short sentences (at most 25 words), name the kind of place, then the main things in front of them, concretely '
+            . '("a wooden table with a laptop", not "some objects"), and where they are '
             . '(on the left, ahead, on the right). Mention steps, stairs, doors, traffic or obstacles first if visible. '
             . 'Read short important text (signs) if clearly readable. '
             . 'Never identify anyone. Never describe faces, age, gender, race or appearance; just say "a person". '
@@ -361,7 +370,7 @@ class AmanAwarenessController extends Controller
             $s = trim((string) $s);
             if ($s === '') return null;
             $words = preg_split('/\s+/u', $s);
-            return count($words) > 16 ? implode(' ', array_slice($words, 0, 16)) . '.' : $s;
+            return count($words) > 30 ? implode(' ', array_slice($words, 0, 30)) . '.' : $s;
         };
         $en = $clip($data['en'] ?? null);
         $ar = $clip($data['ar'] ?? null);

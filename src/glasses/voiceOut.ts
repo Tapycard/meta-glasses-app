@@ -22,8 +22,45 @@ import {
   type VoiceSource,
 } from './voiceQueue.ts';
 import { diag } from './diag.ts';
+import { pickVoice, type TtsVoice, type VoiceLang } from './voicePick.ts';
+import { getSettings, loadSettings, onSettingsChange } from '../awareness/amanSettings.ts';
 
 export type { VoiceLine, VoicePriority, VoiceSource } from './voiceQueue.ts';
+
+// Installed text-to-speech voices (read once) and the voice used per language.
+let installed: TtsVoice[] = [];
+let installedLoad: Promise<TtsVoice[]> | null = null;
+const chosen: Record<VoiceLang, string | null> = { en: null, ar: null };
+
+export function loadVoices(): Promise<TtsVoice[]> {
+  if (!installedLoad) {
+    installedLoad = Speech.getAvailableVoicesAsync()
+      .then((list) => {
+        installed = list.map((x) => ({ identifier: x.identifier, name: x.name, quality: String(x.quality), language: x.language }));
+        refreshChosen();
+        diag('[voice] voices', installed.length, 'en →', chosen.en, 'ar →', chosen.ar);
+        return installed;
+      })
+      .catch(() => {
+        installedLoad = null; // engine not ready yet: try again next time
+        return installed;
+      });
+  }
+  return installedLoad;
+}
+
+function refreshChosen() {
+  const s = getSettings();
+  chosen.en = pickVoice(installed, 'en', s.voiceEn);
+  chosen.ar = pickVoice(installed, 'ar', s.voiceAr);
+}
+
+export function currentVoice(lang: VoiceLang): string | null {
+  return chosen[lang];
+}
+
+onSettingsChange(() => refreshChosen());
+void loadSettings().then(() => loadVoices());
 
 export type Earcon = 'glasses' | 'urgent' | 'aware' | 'tick';
 
@@ -202,8 +239,10 @@ class VoiceOut {
       if (!this.isCurrent(item.id)) return;
       const line = item.lines[i];
       const next = i + 1 < item.lines.length ? () => speakFrom(i + 1) : () => this.done(item.id);
+      const lang: VoiceLang = line.lang === 'ar' ? 'ar' : 'en';
       Speech.speak(line.text, {
-        language: line.lang === 'ar' ? 'ar-AE' : 'en-US',
+        language: lang === 'ar' ? 'ar-AE' : 'en-US',
+        voice: chosen[lang] ?? undefined,
         rate: opts?.rate ?? 1.0,
         onDone: next,
         onError: next,

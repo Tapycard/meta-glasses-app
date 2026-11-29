@@ -26,6 +26,7 @@ import {
 import { summarize } from '../glasses/glassesState';
 import { useCheckGlassesOnFocus, useGlassesLink } from '../glasses/linkManager.ts';
 import { VoiceOutputRow } from '../glasses/VoiceOutputRow.tsx';
+import { VoiceChoiceRow } from '../glasses/VoiceChoiceRow.tsx';
 import { useCallWatchStatus } from './call/IncomingCallWatcher';
 import { pushToTalk } from './talk.ts';
 import { watches, type Watch } from '../glasses/glassesAlerts';
@@ -470,6 +471,8 @@ function WearerView({ t }: { t: Tr }) {
         />
         <View style={[styles.hair, { backgroundColor: d.color.hairline }]} />
         <VoiceOutputRow t={t} glassesConnected={view.key === 'connected'} />
+        <View style={[styles.hair, { backgroundColor: d.color.hairline }]} />
+        <VoiceChoiceRow t={t} />
       </Card>
 
       <View style={[styles.disclaimer, { backgroundColor: d.color.warningSoft }]}>

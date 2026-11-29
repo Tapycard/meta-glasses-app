@@ -140,7 +140,7 @@ export async function describeRoom(): Promise<void> {
   busy = true;
   try {
     // Give the camera a moment to deliver its first frames.
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 2500));
     const answered = await ask(ROOM_QUESTION[lang], lang, Date.now());
     if (!answered) {
       // Server without /ask yet: a short spoken description instead.

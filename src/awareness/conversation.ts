@@ -12,7 +12,7 @@ export const EMPTY_MEMORY: Memory = { turns: [], lastScene: null, sceneAt: 0 };
 
 // The question asked automatically when Awareness starts (room level).
 export const ROOM_QUESTION = {
-  en: 'Where am I? Describe the room briefly: the room, then the main things and where they are.',
+  en: 'Where am I? Describe the place: what kind of room it is, then the main things on my left, ahead and on my right, and whether the way ahead is clear.',
   ar: 'وين أنا؟ وصف الغرفة باختصار: نوع الغرفة، وبعدين أهم الأشياء ووين مكانها.',
 };
 
