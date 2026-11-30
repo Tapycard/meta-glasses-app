@@ -667,6 +667,8 @@ function FamilyView({ navigation, t }: { navigation: any; t: Tr }) {
           <View style={{ paddingStart: 48, paddingBottom: space[2] }}>
             <ConnectionPill view={own} t={t} size="sm" />
           </View>
+          <View style={[styles.hair, { backgroundColor: d.color.hairline }]} />
+          <VoiceChoiceRow t={t} />
         </View>
       </Card>
     </View>
