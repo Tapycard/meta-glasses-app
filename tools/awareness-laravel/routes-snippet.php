@@ -4,6 +4,7 @@
 // The X-Aman-Token header protects them instead.
 use App\Http\Controllers\AmanAwarenessController;
 use App\Http\Controllers\AmanCallController;
+use App\Http\Controllers\AmanSettingsController;
 
 Route::prefix('api/aman')
     ->withoutMiddleware([
@@ -23,4 +24,8 @@ Route::prefix('api/aman')
         Route::post('call/join', [AmanCallController::class, 'join']);
         Route::get('call/status', [AmanCallController::class, 'status']);
         Route::post('call/end', [AmanCallController::class, 'end']);
+        // Wearer settings changed from a family phone (added 30 Nov)
+        Route::get('wearer/settings', [AmanSettingsController::class, 'show']);
+        Route::post('wearer/settings', [AmanSettingsController::class, 'update']);
+        Route::post('wearer/report', [AmanSettingsController::class, 'report']);
     });

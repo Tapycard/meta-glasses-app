@@ -27,6 +27,7 @@ import { summarize } from '../glasses/glassesState';
 import { useCheckGlassesOnFocus, useGlassesLink } from '../glasses/linkManager.ts';
 import { VoiceOutputRow } from '../glasses/VoiceOutputRow.tsx';
 import { VoiceChoiceRow } from '../glasses/VoiceChoiceRow.tsx';
+import { WearerSettingsSheet } from './WearerSettingsSheet.tsx';
 import { useCallWatchStatus } from './call/IncomingCallWatcher';
 import { pushToTalk } from './talk.ts';
 import { watches, type Watch } from '../glasses/glassesAlerts';
@@ -571,6 +572,7 @@ function FamilyView({ navigation, t }: { navigation: any; t: Tr }) {
   const online = useOnline();
   const [list, setList] = useState<Watch[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [settingsFor, setSettingsFor] = useState<Watch | null>(null);
   const ownState = useGlassesState();
   const ownLink = useGlassesLink();
   const own = glassesStatusView(summarize(ownState), { simulated: isMockActive(), registrationError: ownState.registrationError, link: ownLink.view });
@@ -634,6 +636,13 @@ function FamilyView({ navigation, t }: { navigation: any; t: Tr }) {
                   onPress={() => navigation.navigate('IncomingCallScreen', { outgoing: { watchId: w.id, name } })}
                   style={{ marginTop: space[5] }}
                 />
+                <Button
+                  variant="ghost"
+                  icon="settings-outline"
+                  title={t('glassesUi.remote.open', { name })}
+                  onPress={() => setSettingsFor({ id: w.id, name })}
+                  style={{ marginTop: space[2] }}
+                />
               </Card>
             </Animated.View>
           );
@@ -671,6 +680,10 @@ function FamilyView({ navigation, t }: { navigation: any; t: Tr }) {
           <VoiceChoiceRow t={t} />
         </View>
       </Card>
+
+      {settingsFor ? (
+        <WearerSettingsSheet watchId={settingsFor.id} name={settingsFor.name} visible onClose={() => setSettingsFor(null)} t={t} />
+      ) : null}
     </View>
   );
 }

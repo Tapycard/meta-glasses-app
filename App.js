@@ -51,6 +51,7 @@ import { GlassesCallScreen } from "./src/awareness/call/GlassesCallScreen";
 import { IncomingCallScreen } from "./src/awareness/call/IncomingCallScreen";
 import { IncomingCallWatcher } from "./src/awareness/call/IncomingCallWatcher";
 import { GlassesLinkKeeper } from "./src/glasses/linkManager";
+import { WearerSettingsSync } from "./src/awareness/wearerSettingsSync";
 
 // Lets the glasses-call watcher open the incoming-call screen from outside the navigator.
 const navigationRef = createNavigationContainerRef();
@@ -276,6 +277,7 @@ const AppContent = () => {
             <TestBuildBanner />
             <IncomingCallWatcher navigationRef={navigationRef} />
             <GlassesLinkKeeper />
+            <WearerSettingsSync />
           </View>
         </SettingsProvider>
       </DataProvider>
