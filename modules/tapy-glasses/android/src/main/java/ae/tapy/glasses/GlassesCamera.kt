@@ -225,6 +225,60 @@ internal class GlassesCamera(private val onChange: (Map<String, Any?>) -> Unit) 
     const val NO_FRAME_MS = 15_000L
   }
 
+  private val photoBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+
+  // Sharper picture for "describe" and questions (30 Nov): a still photo taken while the video
+  // stream runs (Stream.capturePhoto, DAT 1.0.1, not experimental), scaled to maxSide, faces
+  // pixelated, as base64 JPEG. Returns {error} instead when it cannot (stream not running, capture
+  // failed, face check failed); the app then uses the latest video frame. Kept in memory only.
+  suspend fun photoJpeg(maxSide: Int, quality: Int): Map<String, Any?> {
+    val cam = camera ?: return mapOf("error" to "no camera")
+    if (streamState != StreamState.STREAMING.name) return mapOf("error" to "stream $streamState")
+    if (!photoBusy.compareAndSet(false, true)) return mapOf("error" to "busy")
+    val started = System.currentTimeMillis()
+    try {
+      val result = kotlinx.coroutines.withTimeoutOrNull(5000L) { cam.stream.capturePhoto() } ?: return mapOf("error" to "timeout")
+      var photo: com.meta.wearable.dat.camera.types.PhotoData? = null
+      var failure: String? = null
+      result.onSuccess { photo = it }.onFailure { error, _ -> failure = error.toString() }
+      val p = photo ?: return mapOf("error" to (failure ?: "capture failed"))
+      val raw: android.graphics.Bitmap = when (p) {
+        is com.meta.wearable.dat.camera.types.PhotoData.Bitmap -> p.bitmap
+        is com.meta.wearable.dat.camera.types.PhotoData.HEIC -> {
+          val buf = p.data.duplicate()
+          val bytes = ByteArray(buf.remaining()).also { buf.get(it) }
+          android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return mapOf("error" to "decode failed")
+        }
+        else -> return mapOf("error" to "unknown photo type")
+      }
+      val scale = minOf(1f, maxSide.toFloat() / maxOf(raw.width, raw.height))
+      val sized = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(raw, (raw.width * scale).toInt(), (raw.height * scale).toInt(), true) else raw
+      val safe = FaceBlur.blurBitmap(sized) ?: return mapOf("error" to "face check failed")
+      // Keep it under the server limit (~300 KB): lower the quality if needed.
+      var q = quality.coerceIn(40, 95)
+      var bytes: ByteArray
+      while (true) {
+        val out = ByteArrayOutputStream()
+        safe.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, out)
+        bytes = out.toByteArray()
+        if (bytes.size <= 280_000 || q <= 45) break
+        q -= 10
+      }
+      Log.i(TAG, "photo ${raw.width}x${raw.height} -> ${safe.width}x${safe.height} q$q ${bytes.size / 1024} KB in ${System.currentTimeMillis() - started} ms")
+      return mapOf(
+        "jpegBase64" to Base64.encodeToString(bytes, Base64.NO_WRAP),
+        "width" to safe.width,
+        "height" to safe.height,
+        "ms" to (System.currentTimeMillis() - started),
+      )
+    } catch (t: Throwable) {
+      Log.w(TAG, "photo failed", t)
+      return mapOf("error" to (t.message ?: "photo failed"))
+    } finally {
+      photoBusy.set(false)
+    }
+  }
+
   // Newest frame as base64 JPEG, or null if none is fresh (older than maxAgeMs).
   fun latestJpeg(quality: Int, maxAgeMs: Long): Map<String, Any?>? {
     val f = latest ?: return null

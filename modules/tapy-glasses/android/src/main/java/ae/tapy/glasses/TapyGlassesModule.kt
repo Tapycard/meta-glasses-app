@@ -192,6 +192,12 @@ class TapyGlassesModule : Module() {
       withContext(Dispatchers.Default) { glassesCamera.latestJpeg(quality, maxAgeMs.toLong()) }
     }
 
+    // Sharper still photo from the glasses (faces pixelated) for describe / questions:
+    // {jpegBase64, width, height, ms} or {error}. The camera must already be streaming.
+    AsyncFunction("capturePhoto") Coroutine { maxSide: Int, quality: Int ->
+      withContext(Dispatchers.Default) { glassesCamera.photoJpeg(maxSide, quality) }
+    }
+
     // --- Glasses video call (Agora) ---
 
     // asGlasses = true: publish the glasses camera + mic (blind user). false: watch + talk (family).

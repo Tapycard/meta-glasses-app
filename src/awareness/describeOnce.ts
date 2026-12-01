@@ -7,6 +7,7 @@
 // sent only because the wearer pressed the button.
 import NetInfo from '@react-native-community/netinfo';
 import {
+  capturePhoto,
   checkCameraPermission,
   getCameraState,
   getLatestFrame,
@@ -75,8 +76,17 @@ export async function captureOneFrame(): Promise<{ jpeg: string } | { fail: 'off
       await startCamera(7);
       startedHere = true;
     }
-    const jpeg = await waitForFrame();
-    return jpeg ? { jpeg } : { fail: 'noCamera' };
+    const jpeg = await waitForFrame(); // also proves the stream is running
+    if (!jpeg) return { fail: 'noCamera' };
+    // Sharper still photo (about 1024 px instead of the 360×640 video frame): more detail, signs
+    // and labels readable. Falls back to the video frame when the glasses cannot take one.
+    const photo = await capturePhoto(1024, 85).catch((e) => ({ error: String(e?.message ?? e) }));
+    if ('jpegBase64' in photo && photo.jpegBase64) {
+      diag('[describe] photo', `${photo.width}x${photo.height}`, `${photo.ms} ms`);
+      return { jpeg: photo.jpegBase64 };
+    }
+    diag('[describe] photo unavailable, using video frame:', 'error' in photo ? photo.error : '?');
+    return { jpeg };
   } finally {
     if (startedHere) await stopCamera().catch(() => {});
   }

@@ -209,6 +209,13 @@ export async function getLatestFrame(quality = 60, maxAgeMs = 2000): Promise<Gla
   return TapyGlasses ? TapyGlasses.getLatestFrame(quality, maxAgeMs) : null;
 }
 
+// Sharper still photo from the glasses (faces pixelated), while the camera is streaming.
+export type GlassesPhoto = { jpegBase64: string; width: number; height: number; ms: number } | { error: string };
+export async function capturePhoto(maxSide = 1024, quality = 85): Promise<GlassesPhoto> {
+  if (!TapyGlasses?.capturePhoto) return { error: 'not available' };
+  return TapyGlasses.capturePhoto(maxSide, quality);
+}
+
 export function addCameraListener(listener: (state: GlassesCameraState) => void): { remove(): void } {
   return TapyGlasses ? TapyGlasses.addListener('onCameraChange', listener) : { remove() {} };
 }

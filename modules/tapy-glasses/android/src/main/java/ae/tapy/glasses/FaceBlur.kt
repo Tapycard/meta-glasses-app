@@ -73,6 +73,35 @@ internal object FaceBlur {
     return out
   }
 
+  // For full-resolution photos (describe / questions). Detects on the photo itself and returns a
+  // copy with faces pixelated, or null when detection failed (the caller then uses the video
+  // frame instead, so an unblurred face never leaves the phone).
+  fun blurBitmap(src: android.graphics.Bitmap): android.graphics.Bitmap? {
+    val faces = try {
+      Tasks.await(detector.process(InputImage.fromBitmap(src, 0)), 1500, TimeUnit.MILLISECONDS)
+    } catch (t: Throwable) {
+      Log.w(TAG, "face detection (photo) failed", t)
+      return null
+    }
+    val out = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true) ?: return null
+    if (faces.isEmpty()) return out
+    val canvas = android.graphics.Canvas(out)
+    val paint = android.graphics.Paint().apply { isFilterBitmap = false }
+    for (face in faces) {
+      val box = grow(Rect(face.boundingBox), out.width, out.height)
+      if (box.width() < 2 || box.height() < 2) continue
+      // Pixelate: shrink the face area to ~5 blocks across, then draw it back without smoothing.
+      val region = android.graphics.Bitmap.createBitmap(out, box.left, box.top, box.width(), box.height())
+      val blocks = 5
+      val tiny = android.graphics.Bitmap.createScaledBitmap(region, blocks, maxOf(1, blocks * box.height() / box.width()), true)
+      canvas.drawBitmap(tiny, null, box, paint)
+      region.recycle()
+      tiny.recycle()
+    }
+    facesBlurred++
+    return out
+  }
+
   fun reset() {
     boxes = emptyList()
     boxesAt = 0
